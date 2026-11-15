@@ -86,9 +86,9 @@ binds {
     Mod+Shift+Minus { move-workspace-down; }
     Mod+Minus { focus-workspace-down; }
 
-    Mod+Shift+S hotkey-overlay-title="Full Screenshot (Quickshell)" { spawn "qs" "-c" "end4-pC" "ipc" "call" "region" "screenshot"; }
-    Alt+Mod+Shift+S hotkey-overlay-title="Area Screenshot (Quickshell)" { spawn "qs" "-c" "end4-pC" "ipc" "call" "region" "areaScreenshot"; }
-    Mod+Alt+Shift+O hotkey-overlay-title="Region OCR (Quickshell)" { spawn "qs" "-c" "end4-pC" "ipc" "call" "region" "ocr"; }
+    Print hotkey-overlay-title="Full Screenshot (Quickshell)" { spawn "qs" "-c" "end4-pC" "ipc" "call" "region" "screenshot"; }
+    Alt+Print hotkey-overlay-title="Area Screenshot (Quickshell)" { spawn "qs" "-c" "end4-pC" "ipc" "call" "region" "areaScreenshot"; }
+    // Mod+Alt+Shift+O hotkey-overlay-title="Region OCR (Quickshell)" { spawn "qs" "-c" "end4-pC" "ipc" "call" "region" "ocr"; }
     // F12 { spawn "gnome-calculator"; }
 
     XF86AudioPlay { spawn "qs" "-c" "end4-pC" "ipc" "call" "mpris" "playPause"; }
@@ -103,4 +103,5 @@ binds {
 
     XF86MonBrightnessUp allow-when-locked=true { spawn "qs" "-c" "end4-pC" "ipc" "call" "brightness" "increment"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn "qs" "-c" "end4-pC" "ipc" "call" "brightness" "decrement"; }
+
 }
