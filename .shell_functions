@@ -1,5 +1,7 @@
+# shellcheck shell=bash
+
 fkill() {
-    local selected pid
+    local pid
 
     # Use a temp file to hold selected lines
     local tmpfile
@@ -53,12 +55,14 @@ extract() {
     echo
 
     # Get absolute paths
-    local archive_dir=$(dirname "$(realpath "$archive")")
-    local archive_name=$(basename "$archive")
+    local archive_dir archive_name
+    archive_dir=$(dirname "$(realpath "$archive")")
+    archive_name=$(basename "$archive")
 
     # Remember existing files before extraction
-    local temp_before=$(mktemp)
-    ls -1A "$archive_dir" 2>/dev/null | sort >"$temp_before"
+    local temp_before
+    temp_before=$(mktemp)
+    find "$archive_dir" -mindepth 1 -maxdepth 1 -printf '%f\n' 2>/dev/null | sort >"$temp_before"
 
     # Handle different archive formats with verbose output
     case "$archive" in
@@ -302,11 +306,13 @@ extract() {
     echo "[✓] Successfully extracted $archive"
 
     # Get current files after extraction
-    local temp_after=$(mktemp)
-    ls -1A "$archive_dir" 2>/dev/null | sort >"$temp_after"
+    local temp_after
+    temp_after=$(mktemp)
+    find "$archive_dir" -mindepth 1 -maxdepth 1 -printf '%f\n' 2>/dev/null | sort >"$temp_after"
 
     # Find newly added files
-    local newly_added=$(comm -13 "$temp_before" "$temp_after")
+    local newly_added
+    newly_added=$(comm -13 "$temp_before" "$temp_after")
 
     if [[ -n "$newly_added" ]]; then
         echo "[i] Extracted files:"
@@ -323,9 +329,10 @@ extract() {
     rm -f "$temp_before" "$temp_after" 2>/dev/null
 
     # Change to the archive directory if not already there
-    local current_dir=$(pwd)
+    local current_dir
+    current_dir=$(pwd)
     if [[ "$current_dir" != "$archive_dir" ]]; then
-        cd "$archive_dir"
+        cd "$archive_dir" || return 1
         echo "[i] Changed to directory: $archive_dir"
     fi
 }
@@ -388,7 +395,8 @@ backup() {
         return 1
     fi
 
-    local backup_name="${item}.backup.$(date +%Y%m%d_%H%M%S)"
+    local backup_name
+    backup_name="${item}.backup.$(date +%Y%m%d_%H%M%S)"
     echo "[i] Creating backup: $backup_name"
 
     if [[ -d "$item" ]]; then
@@ -417,6 +425,8 @@ freplace() {
 
     # Show what will be changed first
     echo "[i] Files that will be modified:"
+    # $pattern is left unquoted on purpose so the shell expands the glob
+    # shellcheck disable=SC2086
     grep -l "$search" $pattern 2>/dev/null || {
         echo "[x] No files found containing '$search'"
         return 1
@@ -425,6 +435,8 @@ freplace() {
     read -p "Continue with replacement? (y/N): " -n 1 -r
     echo
     if [[ $REPLY =~ ^[Yy]$ ]]; then
+        # $pattern is left unquoted on purpose so the shell expands the glob
+        # shellcheck disable=SC2086
         sed -i.bak "s/$search/$replace/g" $pattern
         echo "[✓] Replacement completed. Original files backed up with .bak extension"
     else
@@ -460,7 +472,8 @@ serve() {
 # Apache-based HTTP server for current directory
 serve_apache() {
     local port="${1:-8000}"
-    local doc_root="$(pwd)"
+    local doc_root
+    doc_root="$(pwd)"
     local config_dir="/tmp/apache-serve-$$"
     local log_dir="$config_dir/logs"
     local pid_file="$config_dir/httpd.pid"
@@ -617,7 +630,8 @@ EOF
         echo ""
         echo "[i] Stopping Apache server..."
         if [ -f "$pid_file" ]; then
-            local pid=$(cat "$pid_file" 2>/dev/null)
+            local pid
+            pid=$(cat "$pid_file" 2>/dev/null)
             if [ -n "$pid" ]; then
                 kill "$pid" 2>/dev/null
                 wait "$pid" 2>/dev/null
@@ -807,7 +821,7 @@ iso2sd() {
         lsblk -d -o NAME | grep -E '^sd[a-z]' | awk '{print "/dev/"$1}'
     else
         sudo dd bs=4M status=progress oflag=sync if="$1" of="$2"
-        sudo eject $2
+        sudo eject "$2"
     fi
 }
 
@@ -819,7 +833,7 @@ git-now() {
     else
         git filter-branch -f --env-filter \
             'export GIT_AUTHOR_DATE="$(date)" GIT_COMMITTER_DATE="$(date)"' \
-            HEAD~${1}..HEAD
+            HEAD~"${1}"..HEAD
     fi
 }
 
@@ -830,9 +844,72 @@ gc() {
         echo "Example: gc https://github.com/user/repo.git"
     else
         git clone "$1"
-        local repo_dir=$(basename "$1" .git)
+        local repo_dir
+        repo_dir=$(basename "$1" .git)
         if [ -f "$repo_dir/.gitmodules" ]; then
             git -C "$repo_dir" submodule update --init --recursive
         fi
     fi
+}
+
+# Run a program on the NVIDIA GPU (PRIME render offload)
+# Usage: nvrun firefox | nvrun ./App.AppImage | nvrun flatpak run APP_ID | nvrun APP_ID
+nvrun() {
+    if (($# == 0)); then
+        echo "usage: nvrun <program | ./App.AppImage | flatpak run APP_ID> [args...]" >&2
+        return 1
+    fi
+
+    # env vars for native programs and AppImages
+    local -a nv_env=(
+        __NV_PRIME_RENDER_OFFLOAD=1
+        __GLX_VENDOR_LIBRARY_NAME=nvidia
+        __VK_LAYER_NV_optimus=NVIDIA_only
+    )
+    local egl=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+    [[ -f $egl ]] && nv_env+=("__EGL_VENDOR_LIBRARY_FILENAMES=$egl")
+
+    # flags for Flatpak (the sandbox has its own paths, so no EGL file here)
+    local -a nv_flatpak=(
+        --env=__NV_PRIME_RENDER_OFFLOAD=1
+        --env=__GLX_VENDOR_LIBRARY_NAME=nvidia
+        --env=__VK_LAYER_NV_optimus=NVIDIA_only
+    )
+
+    # 1. explicit: nvrun flatpak run [opts] APP_ID
+    if [[ $1 == flatpak && $2 == run ]]; then
+        shift 2
+        flatpak run "${nv_flatpak[@]}" "$@"
+        return
+    fi
+
+    # 2. bare Flatpak app ID: nvrun app.zen_browser.zen
+    if [[ $1 != */* && $1 == *.*.* ]] && command -v flatpak >/dev/null &&
+        flatpak info "$1" &>/dev/null; then
+        flatpak run "${nv_flatpak[@]}" "$@"
+        return
+    fi
+
+    # 3. AppImage: nvrun ./app.AppImage (extension matched case-insensitively)
+    case $1 in
+    *.[Aa][Pp][Pp][Ii][Mm][Aa][Gg][Ee])
+        # a bare file name in the current dir needs ./ so env does not search PATH
+        if [[ $1 != */* && -f $1 ]]; then
+            set -- "./$1" "${@:2}"
+        fi
+        if [[ -f $1 && ! -x $1 ]]; then
+            echo "nvrun: $1 is not executable (run: chmod +x $1)" >&2
+            return 1
+        fi
+        env "${nv_env[@]}" "$@"
+        return
+        ;;
+    esac
+
+    # 4. system-wide program: nvrun firefox
+    if ! command -v "$1" >/dev/null; then
+        echo "nvrun: command not found: $1" >&2
+        return 127
+    fi
+    env "${nv_env[@]}" "$@"
 }
