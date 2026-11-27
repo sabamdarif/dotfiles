@@ -14,11 +14,11 @@
     },
     "decoration": {
         "blur": {
-            "enable": true,
+            "enable": false,
             "noise": 0.02,
             "offset": 3,
             "passes": 3,
-            "saturation": 1.2
+            "saturation": 1.5
         },
         "border": {
             "enable": false,
@@ -58,5 +58,7 @@
         "centerFocusedColumn": "on-overflow",
         "defaultColumnWidth": 0.5,
         "gaps": 3
-    }
+    },
+    "windowRules": [
+    ]
 }

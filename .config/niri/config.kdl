@@ -10,9 +10,6 @@ include "config.d/environment.kdl"
 include "config.d/autostart.kdl"
 include "config.d/window-rule.kdl"
 include "config.d/keybinding.kdl"
-include "config.d/animations.kdl"
-include "config.d/layer-rules.kdl"
-include "config.d/blur.kdl"
 
 // Make the wallpaper stationary, rather than moving with workspaces.
 layer-rule {
@@ -118,7 +115,10 @@ hotkey-overlay {
 screenshot-path "~/Pictures/Screenshots/screenshot-%Y%m%d-%H%M%S.png"
 
 
+
+
 include optional=true "qssettings/shell.kdl"
 include optional=true "qssettings/outputs.kdl"
 include optional=true "qssettings/autostart.kdl"
 include optional=true "qssettings/binds.kdl"
+include optional=true "qssettings/windowrules.kdl"

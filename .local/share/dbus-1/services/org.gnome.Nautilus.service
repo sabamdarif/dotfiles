@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.gnome.Nautilus
+# Keep the portal file picker on OpenGL; the default renderer delays cold opens.
+Exec=/usr/bin/env GSK_RENDERER=gl /usr/bin/nautilus --gapplication-service
