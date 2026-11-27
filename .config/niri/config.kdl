@@ -4,15 +4,11 @@
 // https://yalter.github.io/niri/Configuration:-Introduction
 
 // Include modular configuration files
-include "config.d/colors.kdl"
 include "config.d/input-config.kdl"
 include "config.d/environment.kdl"
 include "config.d/autostart.kdl"
 include "config.d/window-rule.kdl"
 include "config.d/keybinding.kdl"
-include "config.d/animations.kdl"
-include "config.d/layer-rules.kdl"
-include "config.d/blur.kdl"
 
 // Make the wallpaper stationary, rather than moving with workspaces.
 layer-rule {
@@ -25,7 +21,7 @@ layer-rule {
 // Optionally, disable the workspace shadows in the overview.
 overview {
     workspace-shadow {
-        off
+        on
     }
 }
 
@@ -37,7 +33,7 @@ layout {
     background-color "transparent"
 
     // Set gaps around windows in logical pixels.
-    gaps 3
+    gaps 0
 
     // When to center a column when changing focus, options are:
     // - "never", default behavior, focusing an off-screen column will keep at the left
@@ -83,18 +79,11 @@ layout {
     focus-ring {
         // Uncomment this line to disable the focus ring.
         off
-
-        // How many logical pixels the ring extends out from the windows.
-        width 1.5
     }
 
     // You can also add a border. It's similar to the focus ring, but always visible.
     border {
-        // The settings are the same as for the focus ring.
-        // If you enable the border, you probably want to disable the focus ring.
         off
-
-        width 1.5
     }
 
 
@@ -118,7 +107,12 @@ hotkey-overlay {
 screenshot-path "~/Pictures/Screenshots/screenshot-%Y%m%d-%H%M%S.png"
 
 
+
+
+
+
 include optional=true "qssettings/shell.kdl"
 include optional=true "qssettings/outputs.kdl"
 include optional=true "qssettings/autostart.kdl"
 include optional=true "qssettings/binds.kdl"
+include optional=true "qssettings/windowrules.kdl"

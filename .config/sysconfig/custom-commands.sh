@@ -14,15 +14,13 @@ chsh -s "$(which zsh)"
 
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
-sudo dnf install \
-    https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-"$(rpm -E %fedora)".noarch.rpm -y
+# sudo dnf install https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-"$(rpm -E %fedora)".noarch.rpm -y
 
-sudo dnf install \
-    https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-"$(rpm -E %fedora)".noarch.rpm -y
+# sudo dnf install https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-"$(rpm -E %fedora)".noarch.rpm -y
 
-dnf install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release -y
+# dnf install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release -y
 
-sudo dnf remove swaylock -y
+# sudo dnf remove swaylock -y
 
 sudo timedatectl set-timezone Asia/Kolkata
 sudo systemctl restart systemd-timesyncd.service
@@ -46,15 +44,19 @@ systemctl --user enable --now swaync
 # install mpv config
 mkdir -p "$HOME"/.config/mpv "$HOME"/.config/mpv/fonts "$HOME"/.config/mpv/scripts
 # scripts
-wget -O "$HOME"/.config/mpv/scripts/modernz.lua https://github.com/Samillion/ModernZ/releases/download/v0.2.8/modernz.lua
+# wget -O "$HOME"/.config/mpv/scripts/modernz.lua https://github.com/Samillion/ModernZ/releases/download/v0.2.8/modernz.lua
 wget -O "$HOME"/.config/mpv/scripts/pause_indicator_lite.lua https://raw.githubusercontent.com/Samillion/ModernZ/refs/heads/main/extras/pause-indicator-lite/pause_indicator_lite.lua
 wget -O "$HOME"/.config/mpv/scripts/SmartCopyPaste.lua https://raw.githubusercontent.com/Eisa01/mpv-scripts/refs/heads/master/scripts/SmartCopyPaste.lua
 wget -O "$HOME"/.config/mpv/scripts/SmartSkip.lua https://raw.githubusercontent.com/Eisa01/mpv-scripts/refs/heads/master/scripts/SmartSkip.lua
 wget -O "$HOME"/.config/mpv/scripts/UndoRedo.lua https://raw.githubusercontent.com/Eisa01/mpv-scripts/refs/heads/master/scripts/UndoRedo.lua
 wget -O "$HOME"/.config/mpv/scripts/thumbfast.lua https://raw.githubusercontent.com/po5/thumbfast/refs/heads/master/thumbfast.lua
 # fonts
-wget -O "$HOME"/.config/mpv/fonts/fluent-system-icons.ttf https://github.com/Samillion/ModernZ/releases/download/v0.2.8/fluent-system-icons.ttf
-wget -O "$HOME"/.config/mpv/fonts/material-design-icons.ttf https://github.com/Samillion/ModernZ/releases/download/v0.2.8/material-design-icons.ttf
+# wget -O "$HOME"/.config/mpv/fonts/fluent-system-icons.ttf https://github.com/Samillion/ModernZ/releases/download/v0.2.8/fluent-system-icons.ttf
+# wget -O "$HOME"/.config/mpv/fonts/material-design-icons.ttf https://github.com/Samillion/ModernZ/releases/download/v0.2.8/material-design-icons.ttf
+# material-osc
+wget -O /tmp/material-osc.zip https://github.com/brahmkshatriya/material-osc/releases/latest/download/material-osc.zip
+unzip -o /tmp/material-osc.zip -d "$HOME"/.config/mpv
+rm -f /tmp/material-osc.zip
 
 git clone https://github.com/AdnanHodzic/auto-cpufreq.git
 cd auto-cpufreq && sudo ./auto-cpufreq-installer

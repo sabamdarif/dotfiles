@@ -1,5 +1,6 @@
 alias dnf='sudo dnf'
 alias apt='sudo apt'
+alias pacman='sudo pacman'
 if command -v batcat &>/dev/null; then
     alias cat='batcat --theme OneHalfDark -p'
 else
